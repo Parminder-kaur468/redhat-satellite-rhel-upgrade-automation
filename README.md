@@ -1,87 +1,137 @@
-# Red Hat Satellite 6.19, Capsule & RHEL Patch Lifecycle
+# Red Hat Satellite 6.19, Capsule & RHEL Patch Lifecycle Automation
 
-> **Project status:** Documentation, Ansible templates, reporting utilities, and CI validation are present. The repository has not been verified against a live Satellite/Capsule/RHEL environment. Do not claim a production deployment or successful patch cycle without actual lab evidence.
+> **Project status:** Documentation, Ansible playbooks/roles, reporting utilities, and static CI validation are committed. A live Satellite/Capsule deployment or production patch cycle has not been verified. Use a dedicated lab and validate commands against the exact product release.
 
-## Project objective
+## Table of Contents
+- [Project Overview](#project-overview)
+- [Architecture Overview](#architecture-overview)
+- [Prerequisites](#prerequisites)
+- [Satellite Infrastructure Setup](#satellite-infrastructure-setup)
+- [Content Management and Host Registration](#content-management-and-host-registration)
+- [Ansible Control Node Setup](#ansible-control-node-setup)
+- [Pre-Change Assessment](#pre-change-assessment)
+- [Patch Lifecycle: DEV to QA to PROD](#patch-lifecycle-dev-to-qa-to-prod)
+- [Post-Change Validation and Reporting](#post-change-validation-and-reporting)
+- [Optional RHEL Major-Version Upgrade](#optional-rhel-major-version-upgrade)
+- [Security Best Practices](#security-best-practices)
+- [Troubleshooting](#troubleshooting)
+- [Repository Structure](#repository-structure)
+- [Validation Status](#validation-status)
+- [Contributing](#contributing)
 
-Design and document an enterprise-style Red Hat Satellite 6.19 environment with two regional Capsules, repository and content management, RHEL host registration, and a controlled monthly patch lifecycle across DEV → QA → PROD. Ansible provides supplementary pre-change checks, post-change validation, and evidence reporting.
+## Project Overview
+Design and document an enterprise-style Satellite 6.19 environment with a central Satellite Server, two regional Capsules, managed RHEL systems, and a controlled monthly patch lifecycle. Ansible provides supplementary readiness checks, post-change validation, and evidence reporting.
 
-The repository also contains a separate, optional RHEL major-version upgrade readiness workstream using Leapp. Routine patching and major-version upgrades are different activities.
+Key capabilities include centralized repository/content management, lifecycle promotion through Library → DEV → QA → PROD, host registration, repeatable Ansible checks, and reporting. Routine patching and major-version upgrades are separate change types.
 
-## Architecture
-
-```mermaid
+## Architecture Overview
+~~~mermaid
 flowchart TD
-  CDN[Red Hat CDN] --> SAT[Satellite Server]
-  SAT --> C1[Capsule 1]
-  SAT --> C2[Capsule 2]
-  C1 --> DEV[DEV RHEL hosts]
-  C2 --> QA[QA and PROD RHEL hosts]
-  SAT --> CV[Repositories and Content Views]
-  CV --> LE[Library to DEV to QA to PROD]
-  ANS[Ansible control node] --> PRE[Read-only pre-checks]
-  ANS --> POST[Post-change validation]
-  PRE --> REP[Evidence report]
-  POST --> REP
-```
+ CDN[Red Hat CDN] --> SAT[Satellite Server]
+ SAT --> C1[Capsule Region 1]
+ SAT --> C2[Capsule Region 2]
+ SAT --> CV[Repositories and Content Views]
+ CV --> LIB[Library] --> DEV[DEV] --> QA[QA] --> PROD[PROD]
+ C1 --> H1[Regional RHEL Hosts]
+ C2 --> H2[Regional RHEL Hosts]
+ ANS[Ansible Control Node] --> PRE[Pre-change Checks]
+ ANS --> POST[Post-change Validation]
+ PRE --> REP[Evidence Reports]
+ POST --> REP
+~~~
+Satellite manages subscriptions, synchronization, content views, lifecycle environments, and host registration. Capsules provide supported services/content closer to remote hosts. Ansible gathers evidence; it does not replace Satellite, Leapp, or change approval. See [architecture](docs/architecture.md) and [detailed Satellite implementation](docs/satellite-implementation-and-patch-lifecycle.md).
 
-- **Satellite:** central subscriptions, repository sync, Content Views, lifecycle environments, host management, errata, and remote execution.
-- **Capsules:** distributed Satellite services/content for remote sites.
-- **RHEL hosts:** consume approved content and install updates during approved maintenance windows.
-- **Ansible:** collects readiness/validation evidence and generates reports; it does not replace Satellite or Leapp.
+## Prerequisites
+- Supported Satellite 6.19 deployment host and supported RHEL version, sized using current Red Hat guidance.
+- Valid subscriptions/entitlements and access to required repositories.
+- Two supported Capsule hosts for the documented topology.
+- DNS, NTP, firewall, certificates, storage, and backup/recovery planning.
+- Ansible control node with Python, Git, Ansible, and SSH client.
+- Disposable RHEL lab target and approved administrative access.
+- Change approval, maintenance window, tested backup, and console access.
 
-## Detailed guides
+An 8 GB personal workstation is suitable for editing and basic Ansible checks; do not assume it can host Satellite plus two Capsules.
 
-- **[Satellite implementation and patch lifecycle](docs/satellite-implementation-and-patch-lifecycle.md):** Satellite 6.19 planning and installation, two Capsule deployments, certificates, repository synchronization, Content Views, DEV/QA/PROD, Activation Keys, host registration, monthly patching, compliance, troubleshooting, and recovery.
-- **[Step-by-step Ansible lab guide](docs/step-by-step-implementation-guide.md):** control-node setup, SSH, inventory, Ansible syntax/connectivity, pre/post checks, reporting, and cleanup.
-- **[RHEL major-version upgrade runbook](docs/upgrade-runbook.md):** optional Leapp readiness and operator-controlled upgrade gates.
+## Satellite Infrastructure Setup
+1. Confirm exact Satellite maintenance release, supported OS, sizing, topology, ports, and prerequisites.
+2. Prepare DNS, time synchronization, storage, firewall rules, and certificates.
+3. Install Satellite using the official procedure for the exact version.
+4. Configure organization/location structure and required entitlements.
+5. Install/register Capsules following matching Satellite documentation.
+6. Verify Satellite and Capsule health before onboarding hosts.
 
-## Repository layout
+Do not copy commands from another Satellite release. Use the detailed implementation guide and current official Red Hat documentation.
 
-- `ansible/`: inventory, configuration, playbooks, and roles
-- `scripts/`: host health check and Markdown report generator
-- `docs/`: project requirements, architecture, implementation guides, runbooks, and troubleshooting
-- `reports/`: illustrative report input/output templates
-- `.github/workflows/`: static CI validation
+## Content Management and Host Registration
+1. Enable only required Red Hat repositories and synchronize content.
+2. Create and publish Content Views.
+3. Promote approved content through Library, DEV, QA, and PROD.
+4. Create Activation Keys mapped to the correct organization, lifecycle environment, and Content View.
+5. Register a disposable RHEL host using the command generated by the Satellite administrator.
+6. Verify host identity, subscription status, enabled repositories, and assigned content.
 
-## Version and compatibility warnings
+Never publish activation keys, manifests, certificates, hostnames, or private inventory.
 
-The detailed Satellite guide uses Satellite 6.19 / RHEL 9 x86_64 command examples where noted. Repository IDs, package names, UI paths, certificate utility options, supported OS combinations, and sizing must be checked against the exact installed Satellite maintenance release and current Red Hat documentation.
+## Ansible Control Node Setup
+Clone the repository and inspect its inventory and playbooks:
 
-Do not assume RHEL 8.8 can upgrade directly to RHEL 9.8. Confirm the supported source/target path, required minor release, architecture, repositories, and Leapp inhibitors before any major upgrade.
+~~~bash
+git clone https://github.com/Parminder-kaur468/redhat-satellite-rhel-upgrade-automation.git
+cd redhat-satellite-rhel-upgrade-automation
+ansible --version
+ansible-inventory -i ansible/inventory/hosts.ini --graph
+~~~
 
-## Quick start (Ansible checks only)
+Configure a local sanitized lab inventory. Keep real addresses and private keys out of Git.
 
-1. Clone this repository and review the documentation.
-2. Configure a dedicated, non-production lab inventory.
-3. Install Ansible on a supported Linux control node.
-4. Run syntax checks:
-   ```bash
-   ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/playbooks/pre_upgrade_checks.yml
-   ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/playbooks/post_upgrade_validation.yml
-   ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/playbooks/pre_upgrade_role.yml
-   ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/playbooks/post_upgrade_role.yml
-   ```
-5. Review the playbooks before connecting to a host.
-6. Generate a sample report:
-   `python3 scripts/generate_report.py reports/example-input.json --output /tmp/upgrade-report.md`
-7. Review the GitHub Actions workflow under the repository's **Actions** tab.
+## Pre-Change Assessment
+Run syntax checks before host access:
 
-The Ansible playbooks are templates and require environment-specific review. Pre-check and post-check playbooks are intended for evidence collection. No playbook in this repository installs Satellite, configures Capsules, patches production hosts, or executes Leapp.
+~~~bash
+ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/playbooks/pre_upgrade_checks.yml
+ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/playbooks/post_upgrade_validation.yml
+ansible rhel_targets -i ansible/inventory/hosts.ini -m ansible.builtin.ping
+~~~
 
-## Safety
+After reviewing the playbook and obtaining approval, run against one disposable lab host using the documented inventory and host limit. These checks gather evidence; they are not a complete Leapp readiness assessment.
 
-- Never store credentials, subscription manifests, activation keys, private keys, certificates, or tokens in Git.
-- Use Ansible Vault or an approved secret manager for secrets.
-- Use disposable lab systems and least-privilege access.
-- Require change approval, verified backup/recovery, console access, and an approved maintenance window before disruptive work.
-- Review every command against the exact Satellite and RHEL versions.
+## Patch Lifecycle: DEV to QA to PROD
+1. Review applicable errata and security advisories.
+2. Confirm backup, application owner, test plan, and change approval.
+3. Synchronize and publish approved content.
+4. Promote content to DEV; patch and validate.
+5. Promote the same approved content version to QA; run application tests.
+6. Obtain production approval and confirm the maintenance window.
+7. Promote to PROD, patch in controlled batches, and monitor.
+8. Record exceptions, reboot requirements, validation, and rollback decisions.
 
-## Validation status
+## Post-Change Validation and Reporting
+Run the post-change playbook after the approved activity. Review OS/kernel state, services, filesystem capacity, failed units, application health, and patch compliance. Generate a sample report with the provided Python utility; sample data is illustrative and must be replaced with verified sanitized evidence.
 
-GitHub Actions performs static repository checks. It does not contact Satellite, Capsules, or managed RHEL hosts. Live execution has not been verified in a target environment. Example values and report data are illustrative only.
+## Optional RHEL Major-Version Upgrade
+The optional Leapp workstream is separate from monthly patching. Confirm the exact supported source/target path, architecture, repositories, application compatibility, backup, and console access. Run the official Leapp assessment for the exact release and resolve inhibitors. Never assume a direct RHEL 8.8 to 9.8 path is supported or bypass inhibitors. See [upgrade runbook](docs/upgrade-runbook.md).
 
-## Portfolio presentation
+## Security Best Practices
+Use least-privilege service accounts, Ansible Vault or an approved secret manager, protected certificates/manifests, restricted network access, approved change windows, tested backups, and sanitized logs. Never commit activation keys, private keys, or customer data.
 
-- **[Open the project portfolio page](docs/index.html)** — project overview, architecture, technology highlights, deliverables, and validation boundaries.
-- **[Architecture diagram source](docs/architecture-diagram.mmd)** — editable Mermaid architecture diagram.
+## Troubleshooting
+| Symptom | First checks |
+|---|---|
+| Host cannot register | DNS, time, network, activation-key scope, entitlement, Capsule reachability |
+| Repository unavailable | Content View version, lifecycle environment, sync status, enabled repositories |
+| Ansible SSH failure | Inventory, route/firewall, key permissions, host-key verification |
+| Playbook syntax error | Ansible version, YAML indentation, module names |
+| Leapp inhibitor | Read full report and follow release-specific Red Hat remediation; do not suppress |
+
+## Repository Structure
+- ansible/: inventory, variables, playbooks, and roles
+- scripts/: health-check and report-generation utilities
+- docs/: requirements, architecture, implementation guides, runbooks, troubleshooting
+- reports/: illustrative sample inputs/outputs
+- .github/workflows/: static CI validation
+
+## Validation Status
+GitHub Actions performs static repository checks only. It does not contact Satellite, Capsules, or managed hosts. No live deployment or successful patch cycle is claimed.
+
+## Contributing
+Use feature branches, run syntax/static checks, update documentation, and submit a pull request. Keep secrets and customer data out of the public repository.
