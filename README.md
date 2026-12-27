@@ -80,3 +80,8 @@ The Ansible playbooks are templates and require environment-specific review. Pre
 ## Validation status
 
 GitHub Actions performs static repository checks. It does not contact Satellite, Capsules, or managed RHEL hosts. Live execution has not been verified in a target environment. Example values and report data are illustrative only.
+
+## Portfolio presentation
+
+- **[Open the project portfolio page](docs/index.html)** — project overview, architecture, technology highlights, deliverables, and validation boundaries.
+- **[Architecture diagram source](docs/architecture-diagram.mmd)** — editable Mermaid architecture diagram.
