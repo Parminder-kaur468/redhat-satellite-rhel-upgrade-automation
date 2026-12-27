@@ -22,12 +22,16 @@ Satellite and Capsule provide content and management services. Leapp performs th
 ## Repository layout
 - `ansible/`: inventory, configuration, and playbooks
 - `scripts/`: host health check
-- `docs/`: requirements, design, runbook, and troubleshooting
+- `docs/`: requirements, design, runbook, troubleshooting, and the detailed step-by-step implementation guide
 - `reports/`: illustrative report input and output templates
 - `.github/workflows/`: static CI validation
 
 ## Compatibility warning
 Do not assume RHEL 8.8 can upgrade directly to RHEL 9.8. Confirm the supported source/target path, required minor release, architecture, repositories, and inhibitors in current Red Hat Leapp documentation and lifecycle guidance before any change. This repository uses variables rather than asserting a universal path.
+
+## Detailed implementation guide
+
+For the complete beginner-friendly walkthrough—including Linux control-node setup, SSH access, inventory configuration, Satellite content preparation, Ansible syntax/connectivity checks, pre-upgrade evidence collection, Leapp safety gates, post-upgrade validation, report generation, troubleshooting, and cleanup—see [docs/step-by-step-implementation-guide.md](docs/step-by-step-implementation-guide.md).
 
 ## Quick start (controller-side checks only)
 1. Review and edit `ansible/inventory/hosts.ini`.
