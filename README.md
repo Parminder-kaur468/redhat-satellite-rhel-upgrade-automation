@@ -23,7 +23,8 @@ Satellite and Capsule provide content and management services. Leapp performs th
 - `ansible/`: inventory, configuration, and playbooks
 - `scripts/`: host health check
 - `docs/`: requirements, design, runbook, and troubleshooting
-- `reports/`: illustrative report template
+- `reports/`: illustrative report input and output templates
+- `.github/workflows/`: static CI validation
 
 ## Compatibility warning
 Do not assume RHEL 8.8 can upgrade directly to RHEL 9.8. Confirm the supported source/target path, required minor release, architecture, repositories, and inhibitors in current Red Hat Leapp documentation and lifecycle guidance before any change. This repository uses variables rather than asserting a universal path.
@@ -37,6 +38,9 @@ Do not assume RHEL 8.8 can upgrade directly to RHEL 9.8. Confirm the supported s
    ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/playbooks/post_upgrade_validation.yml
    ```
 4. Review the runbook before connecting to any managed host.
+5. Generate a Markdown evidence report from the example JSON:
+   `python3 scripts/generate_report.py reports/example-input.json --output /tmp/upgrade-report.md`
+6. Review GitHub Actions results under the repository's **Actions** tab.
 
 The playbooks are templates and require environment-specific review. Pre-check and post-check playbooks are read-only. No playbook in this repository performs the Leapp upgrade.
 
@@ -48,4 +52,4 @@ The playbooks are templates and require environment-specific review. Pre-check a
 - Review every command and variable against exact RHEL/Satellite versions.
 
 ## Validation status
-YAML syntax and live execution have **not** been verified in a target environment. Example outputs are illustrative only.
+GitHub Actions performs static YAML, Python, Ansible syntax, and report-generator checks. It does not contact managed hosts. Live execution has **not** been verified in a target environment. Example outputs are illustrative only.
