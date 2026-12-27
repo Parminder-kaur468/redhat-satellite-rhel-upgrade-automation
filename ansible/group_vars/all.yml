@@ -1,0 +1,7 @@
+---
+# Documentation defaults only. Confirm supported versions for your environment.
+expected_source_major: "8"
+target_major: "9"
+# Set these only after checking the official Leapp upgrade path.
+expected_source_release: "REVIEW_REQUIRED"
+target_release: "REVIEW_REQUIRED"
