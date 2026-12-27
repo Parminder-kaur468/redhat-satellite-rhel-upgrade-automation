@@ -1,5 +1,8 @@
 # Step-by-step implementation guide
 
+> **Project scope update:** The full Satellite 6.19 deployment and patch-management workflow is documented in [Satellite implementation and patch lifecycle](satellite-implementation-and-patch-lifecycle.md). Read that guide for the two-Capsule architecture, Satellite installation, certificate setup, repositories, Content Views, lifecycle environments, Activation Keys, host registration, and monthly DEV/QA/PROD patching. This document focuses on preparing an Ansible control node and running the repository's supplementary checks.
+
+
 > **Scope and safety:** This guide takes you from an empty working folder to running the repository's read-only Ansible checks against a dedicated lab RHEL host. Satellite/Capsule setup and the Leapp major-version upgrade are controlled operator activities because exact procedures depend on licensed product versions, topology, and the Red Hat-supported upgrade path. This repository has not been run against a live environment. Do not use production hosts for a first run.
 
 ## 1. Understand what you are building
