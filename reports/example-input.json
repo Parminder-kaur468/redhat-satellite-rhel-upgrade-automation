@@ -1,0 +1,15 @@
+{
+  "change_id": "CHG-EXAMPLE",
+  "host": "rhel-lab-example",
+  "source_release": "Example source release - replace with observed value",
+  "target_release": "Approved target release - verify supported path",
+  "precheck_result": "ILLUSTRATIVE - NOT RUN",
+  "leapp_assessment": "NOT RUN",
+  "backup_verified": "NOT VERIFIED",
+  "postcheck_result": "NOT RUN",
+  "operator": "Example operator",
+  "findings": [
+    "Example data only; replace with evidence from an authorized lab.",
+    "Confirm the exact supported Leapp upgrade path before scheduling."
+  ]
+}
