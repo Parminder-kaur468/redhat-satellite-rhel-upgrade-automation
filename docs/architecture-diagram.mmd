@@ -1,0 +1,27 @@
+flowchart TB
+  subgraph CONTENT["Content and lifecycle management"]
+    CDN["Red Hat CDN"] --> SAT["Red Hat Satellite 6.19"]
+    SAT --> REPO["Repositories and sync plans"]
+    REPO --> CV["Content Views and versions"]
+    CV --> LIB["Library"]
+    LIB --> DEV["DEV"]
+    DEV --> QA["QA"]
+    QA --> PROD["PROD"]
+  end
+  subgraph SITES["Managed infrastructure"]
+    SAT --> CAP1["Capsule · Site A"]
+    SAT --> CAP2["Capsule · Site B"]
+    CAP1 --> H1["RHEL hosts · Site A"]
+    CAP2 --> H2["RHEL hosts · Site B"]
+    H1 --> PATCH["Approved patch windows"]
+    H2 --> PATCH
+  end
+  subgraph AUTOMATION["Automation and evidence"]
+    CTRL["Ansible control node"] --> PRE["Pre-change checks"]
+    CTRL --> POST["Post-change validation"]
+    PRE --> EVID["Evidence and reports"]
+    POST --> EVID
+  end
+  CV -. "approved content" .-> CAP1
+  CV -. "approved content" .-> CAP2
+  PATCH -. "change evidence" .-> EVID
