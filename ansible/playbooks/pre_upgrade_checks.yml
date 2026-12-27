@@ -1,0 +1,35 @@
+---
+- name: Read-only pre-upgrade checks for RHEL hosts
+  hosts: rhel_targets
+  gather_facts: true
+  become: true
+
+  tasks:
+    - name: Collect filesystem capacity
+      ansible.builtin.command: df -hP
+      register: filesystem_report
+      changed_when: false
+
+    - name: Collect memory information
+      ansible.builtin.command: free -h
+      register: memory_report
+      changed_when: false
+
+    - name: Collect operating system release
+      ansible.builtin.command: cat /etc/redhat-release
+      register: os_release
+      changed_when: false
+
+    - name: Collect kernel version
+      ansible.builtin.command: uname -r
+      register: kernel_version
+      changed_when: false
+
+    - name: Display pre-upgrade summary
+      ansible.builtin.debug:
+        msg:
+          - "Host: {{ inventory_hostname }}"
+          - "OS: {{ os_release.stdout }}"
+          - "Kernel: {{ kernel_version.stdout }}"
+          - "Filesystem capacity:\n{{ filesystem_report.stdout }}"
+          - "Memory:\n{{ memory_report.stdout }}"
