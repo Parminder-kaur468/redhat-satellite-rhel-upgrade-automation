@@ -1,0 +1,51 @@
+# Red Hat Satellite & RHEL Upgrade Automation
+
+> **Status:** Implementation-ready lab templates. Not executed or validated against a live Satellite, Capsule, or RHEL environment.
+
+## Objective
+Design an operations workflow for managing RHEL content with Red Hat Satellite/Capsule and coordinating a controlled RHEL 8-to-9 in-place upgrade using Leapp and Ansible.
+
+## Architecture
+```mermaid
+flowchart TD
+  A[Red Hat Satellite Server] --> B[Satellite Capsule]
+  B --> C[Managed RHEL Hosts]
+  D[Ansible Control Node] --> E[Pre-upgrade Checks]
+  E --> F[Leapp Readiness Assessment]
+  F --> G[Approved Upgrade Window]
+  G --> H[Post-upgrade Validation]
+  H --> I[Upgrade Report]
+```
+
+Satellite and Capsule provide content and management services. Leapp performs the operating-system major-version upgrade; Ansible orchestrates checks and reporting.
+
+## Repository layout
+- `ansible/`: inventory, configuration, and playbooks
+- `scripts/`: host health check
+- `docs/`: requirements, design, runbook, and troubleshooting
+- `reports/`: illustrative report template
+
+## Compatibility warning
+Do not assume RHEL 8.8 can upgrade directly to RHEL 9.8. Confirm the supported source/target path, required minor release, architecture, repositories, and inhibitors in current Red Hat Leapp documentation and lifecycle guidance before any change. This repository uses variables rather than asserting a universal path.
+
+## Quick start (controller-side checks only)
+1. Review and edit `ansible/inventory/hosts.ini`.
+2. Install Ansible on a supported Linux control node.
+3. Run syntax checks:
+   ```bash
+   ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/playbooks/pre_upgrade_checks.yml
+   ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/playbooks/post_upgrade_validation.yml
+   ```
+4. Review the runbook before connecting to any managed host.
+
+The playbooks are templates and require environment-specific review. Pre-check and post-check playbooks are read-only. No playbook in this repository performs the Leapp upgrade.
+
+## Safety
+- Never store credentials, activation keys, private keys, or tokens in Git.
+- Use Ansible Vault or an approved secret manager for secrets.
+- Test in a disposable non-production environment.
+- Require a change ticket, backup/recovery plan, console access, and approved maintenance window.
+- Review every command and variable against exact RHEL/Satellite versions.
+
+## Validation status
+YAML syntax and live execution have **not** been verified in a target environment. Example outputs are illustrative only.
