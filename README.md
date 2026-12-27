@@ -80,3 +80,17 @@ The Ansible playbooks are templates and require environment-specific review. Pre
 ## Validation status
 
 GitHub Actions performs static repository checks. It does not contact Satellite, Capsules, or managed RHEL hosts. Live execution has not been verified in a target environment. Example values and report data are illustrative only.
+
+## Additional project: Nutanix Phoenix Doomsday Backup
+
+This repository also contains a separate Nutanix recovery-readiness project. It documents how to assess Foundation tooling, prepare a supported Foundation build environment, generate Phoenix media for validated ESXi/AHV combinations, verify SHA-256 checksums, retain copies outside both datacentres, and record boot/recovery testing.
+
+- **[Nutanix Phoenix project overview](projects/nutanix-phoenix-doomsday-backup/README.md)**
+- [Detailed Foundation and Phoenix implementation runbook](projects/nutanix-phoenix-doomsday-backup/docs/implementation-runbook.md)
+- [Architecture and media workflow](projects/nutanix-phoenix-doomsday-backup/docs/architecture.md)
+- [Manager overview and project explanation](projects/nutanix-phoenix-doomsday-backup/docs/manager-overview.md)
+- [Execution checklist](projects/nutanix-phoenix-doomsday-backup/checklists/execution-checklist.md)
+- [Media manifest template](projects/nutanix-phoenix-doomsday-backup/templates/media-manifest.csv)
+- [Phoenix ISO SHA-256 verification script](projects/nutanix-phoenix-doomsday-backup/scripts/verify_phoenix_iso.sh)
+
+The Nutanix materials are a documented runbook and templates, not evidence of a completed Foundation deployment, ISO generation, external upload, or hardware recovery test. Follow the exact current Nutanix procedure for the installed Foundation release; command-line options and compatibility vary by version.
