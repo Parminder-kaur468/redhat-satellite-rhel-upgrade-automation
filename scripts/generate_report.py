@@ -48,7 +48,7 @@ def build_report(data: dict[str, Any]) -> str:
     else:
         lines.append("- No findings supplied.")
     lines.append("")
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def main() -> int:
