@@ -1,0 +1,26 @@
+---
+- name: Basic Satellite-managed host health checks
+  hosts: rhel_targets
+  gather_facts: true
+  become: true
+
+  tasks:
+    - name: Check subscription-manager identity
+      ansible.builtin.command: subscription-manager identity
+      register: subscription_identity
+      changed_when: false
+      failed_when: false
+
+    - name: Check enabled repositories
+      ansible.builtin.command: subscription-manager repos --list-enabled
+      register: enabled_repos
+      changed_when: false
+      failed_when: false
+
+    - name: Show content registration summary
+      ansible.builtin.debug:
+        msg:
+          - "Identity command rc={{ subscription_identity.rc }}"
+          - "{{ subscription_identity.stdout | default(subscription_identity.stderr) }}"
+          - "Enabled repository command rc={{ enabled_repos.rc }}"
+          - "{{ enabled_repos.stdout | default(enabled_repos.stderr) }}"
